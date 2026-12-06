@@ -101,12 +101,13 @@ const go=h=>{tok++;A.pause();$('#app').innerHTML=h;fit()};
 const dw=d=>W.filter(w=>Math.ceil(w.no/20)==d);
 // 단어 변형형태(복수, -ed, -ing, -er, -ly 등)
 function vr(w){w=w.toLowerCase();const s=new Set([w]);if(w.includes(' '))return[...s];const b=w.slice(0,-1),l=w.slice(-1);
-['s','es','ed','d','ing','er','ers','ly'].forEach(x=>s.add(w+x));
-if(w.endsWith('e')){s.add(b+'ing');s.add(b+'er')}
+['s','es','ed','ing','er','ers','ly'].forEach(x=>s.add(w+x));
+if(w.endsWith('e')){s.add(b+'ing');s.add(b+'er');s.add(w+'d')}
 if(/[^aeiou]y$/.test(w)){['ies','ied','ily','ier'].forEach(x=>s.add(b+x))}
 s.add(w+l+'ed');s.add(w+l+'ing');s.add(w+l+'er');return[...s]}
+const NO_VR=new Set(['flower','flowers','summer','better','band','sewers','poster','posters','folder','trailer','bumper','cracker']);
 function build(){vmap=new Map();W.forEach(w=>vmap.has(w.word.toLowerCase())||vmap.set(w.word.toLowerCase(),w.no));
-W.forEach(w=>vr(w.word).forEach(v=>vmap.has(v)||vmap.set(v,w.no)));
+W.forEach(w=>vr(w.word).forEach(v=>NO_VR.has(v)||vmap.has(v)||vmap.set(v,w.no)));
 const ks=[...vmap.keys()].sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
 RX=new RegExp('\\b('+ks.join('|')+')\\b','gi')}
 const red=(t,w)=>{const s=new Set(vr(w.word));return esc(t).replace(RX,m=>{const k=m.toLowerCase();if(s.has(k))return m;const n=vmap.get(k);return n==null?m:`<span class=rw data-n="${n}">${m}</span>`})};
