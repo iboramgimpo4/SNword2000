@@ -96,7 +96,7 @@ const img=w=>encodeURI(`img/${pad(w.no)} ${fn(w)}.jpg`),aud=(w,k)=>encodeURI(`au
 //         audio/0001 ancestry_defex.mp3    → {4자리} {단어}_defex.mp3
 const hide="this.style.visibility='hidden'";
 let W=[],vmap,RX,S,Z,cid,tok=0,ME,D;const track=()=>sb.from('progress').upsert({user_id:ME.id,day:S.d,pos:S.pos+1,updated_at:new Date().toISOString()}).then(()=>{});const A=new Audio();
-function say(u,done){const t=++tok;A.pause();let i=0;const nx=()=>{if(t!=tok)return;if(i>=u.length){done&&done();return}A.src=u[i++];A.onended=nx;A.onerror=nx;A.play().catch(nx)};nx()}
+function say(u,done){const t=++tok;A.pause();let i=0;const nx=()=>{if(t!=tok)return;if(i>=u.length){done&&done();return}const x=u[i++];if(typeof x=='number'){setTimeout(nx,x);return}A.src=x;A.onended=nx;A.onerror=nx;A.play().catch(nx)};nx()}
 const go=h=>{tok++;A.pause();$('#app').innerHTML=h;fit()};
 const dw=d=>W.filter(w=>Math.ceil(w.no/20)==d);
 // 단어 변형형태(복수, -ed, -ing, -er, -ly 등)
@@ -170,10 +170,10 @@ function start(d,no){const list=dw(d);S={d,list,pos:Math.max(0,list.findIndex(w=
 function show(w){cid=w.no;track();
 go(`<div class=st><button id=hb class="hb b2">목록</button><div class=txt><div id=bw class=bw><div class=in id=bin><div class=fr>${w.word}</div><div class=bk id=bk>${esc(w.meaning)}</div></div></div><div id=df class=df><p>${red(w.definition,w)}</p><p>${red(w.example,w)}</p></div></div><div class=pic><img src="${img(w)}" onerror="${hide}"></div><button id=pv class="side b2"><span>‹</span>이전</button><button id=nx class="side b"><span>›</span>다음</button><div class=cnt>${S.pos+1} / ${S.list.length}</div></div>`);
 fit();
-const df=$('#df');df.classList.add('lock');say([aud(w,'word'),aud(w,'defex')],()=>df.classList.remove('lock'));
+const df=$('#df');df.classList.add('lock');say([aud(w,'word'),2000,aud(w,'defex')],()=>df.classList.remove('lock'));
 let ko=false,tm=0;const bin=$('#bin');
 $('#bw').onclick=()=>{const busy=df.classList.contains('lock');clearTimeout(tm);ko=!ko;bin.classList.toggle('flip',ko);if(ko)tm=setTimeout(()=>{ko=false;bin.classList.remove('flip')},2000);if(!busy)say([aud(w,'word')])};
-df.onclick=e=>{const r=e.target.closest('.rw');if(r)return pop(+r.dataset.n);if(df.classList.contains('lock'))return;df.classList.add('lock');say([aud(w,'defex')],()=>df.classList.remove('lock'))};
+df.onclick=e=>{const r=e.target.closest('.rw');if(r){df.classList.remove('lock');return pop(+r.dataset.n)}if(df.classList.contains('lock'))return;df.classList.add('lock');say([aud(w,'defex')],()=>df.classList.remove('lock'))};
 $('#hb').onclick=exitToHome;
 $('#pv').onclick=()=>{const h=S.hist.pop();if(!h)return exitToHome();S.pos=h.pos;show(W.find(x=>x.no==h.id))};
 $('#nx').onclick=()=>{S.hist.push({id:cid,pos:S.pos});S.pos++;S.pos>=S.list.length?done():show(S.list[S.pos])}}
@@ -199,8 +199,9 @@ function enterLearn(){learn=true;if(!learnPushed){history.pushState({k:'learn'},
 function leaveLearn(){if(!learn)return;learn=false;try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}
 try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}setTimeout(fit,300)}
 function pop(n){const w=W.find(x=>x.no==n),p=document.createElement('div');p.className='pop';
-p.innerHTML=`<div class=card><img src="${img(w)}" onerror="${hide}"><h2 style="color:var(--blue);margin:.5rem 0">${w.word}</h2><small>그림을 누르면 학습화면으로 이동</small></div>`;
-p.onclick=e=>{if(e.target.tagName=='IMG'){p.remove();S.hist.push({id:cid,pos:S.pos});show(w)}else if(e.target==p)p.remove()};$('#app').appendChild(p)}
+p.innerHTML=`<div class=card><img src="${img(w)}" onerror="${hide}"><h2 style="color:var(--blue);margin:.5rem 0;cursor:pointer;-webkit-tap-highlight-color:transparent">${w.word}</h2><small>단어를 누르면 다시 들려요 · 그림을 누르면 학습화면으로 이동</small></div>`;
+say([aud(w,'word')]);
+p.onclick=e=>{if(e.target.tagName=='IMG'){p.remove();S.hist.push({id:cid,pos:S.pos});show(w)}else if(e.target.tagName=='H2'){say([aud(w,'word')])}else if(e.target==p)p.remove()};$('#app').appendChild(p)}
 function done(){markDone(S.d);go(`<div class=ctr><h1>오늘 학습 완료!</h1><button id=qg class=b>퀴즈 풀러 가기</button><button id=qs class=b2>그만하기</button></div>`);$('#qg').onclick=quiz;$('#qs').onclick=exitToHome}
 
 // ---------- 퀴즈 (10문제: 영영풀이 빈칸 / 단어-뜻 짝짓기 / 듣고 뜻 고르기 / 뜻 보고 영단어 고르기) ----------
