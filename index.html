@@ -29,6 +29,9 @@ button{font:inherit;cursor:pointer;border-radius:12px;padding:.8rem 1.3rem;borde
 .cell{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.4rem .55rem .35rem;min-width:0}
 .cell.nx{border:2px solid var(--blue);background:#f2f7ff}.cell.dn{background:#eefaf2;border-color:#9bd3ae}.cell.open{grid-column:1/-1}
 .ch{display:flex;align-items:center;gap:.35rem}.ch b{font-size:1.05rem}.ch .st{font-size:.72rem;font-weight:800;color:var(--ok);white-space:nowrap}.nx .st{color:var(--blue)}
+.su{display:inline-block;max-width:100%;margin:.12rem 0 .02rem;padding:.02rem .4rem;border-radius:7px;background:#e8f0fe;color:#1558d6;font-size:.72rem;font-weight:800;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx .su{background:var(--blue);color:#fff}.dn .su{background:#e3f6ea;color:#157a44}
+.nsu{align-self:center;max-width:100%;padding:.06rem .5rem;border-radius:8px;background:#e8f0fe;color:var(--blue);font-size:.92rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .go{margin-left:auto;padding:.2rem .55rem;font-size:.8rem;border-radius:8px;border-width:1.5px;background:var(--blue);color:#fff;white-space:nowrap}
 .sm{display:flex;align-items:center;gap:.3rem;width:100%;margin-top:.15rem;padding:.1rem 0;border:0;border-radius:0;background:none;color:#5b6b86;font-size:.78rem;text-align:left}
 .sw{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sm i{font-style:normal;font-weight:800;color:var(--blue)}
@@ -94,6 +97,19 @@ const img=w=>encodeURI(`img/${pad(w.no)} ${fn(w)}.jpg`),aud=(w,k)=>encodeURI(`au
 //   그림: img/0001 ancestry.jpg            → {4자리} {단어}.jpg
 //   음원: audio/0001 ancestry_word.mp3     → {4자리} {단어}_word.mp3
 //         audio/0001 ancestry_defex.mp3    → {4자리} {단어}_defex.mp3
+// 강 부제목 (Day 1~100) — 엑셀 '단어_그림예문' 시트 '주제' 열에서 그 강의 최다 주제 1개를 골라 최대 2단어로 줄임
+const SUB=[
+  "가족·일생", "가족·일생", "사람·인물 1", "사람·인물 2", "직업·직장", "긍정적 성격·태도", "긍정적 성격·태도", "부정적 성격·태도", "품성·평판", "품성·평판",
+  "긍정 감정", "부정 감정", "놀람·감탄", "표정·몸짓", "표정·몸짓", "신체·운동", "질병·증상", "치료·의료", "치료·의료", "심리·정신",
+  "음식·요리", "농업·식물", "농업·식물", "동물·생물", "자연·지형", "자연·지형", "과학·물질", "환경·에너지", "환경·에너지", "도시·건축",
+  "교통·여행", "교통·여행", "경제·금융", "상업·거래", "상업·거래", "법·범죄", "정치·정부", "정치·정부", "국가·역사", "전쟁·충돌",
+  "전쟁·충돌", "종교·의식", "종교·의식", "학문·이론", "조사·측정", "말하기·의사소통", "말하기·의사소통", "글·문학", "예술·공연", "의복·섬유",
+  "보기·빛", "생각·판단", "기억·학습", "결심·노력", "성취·보상", "역경·인내", "재난·파괴", "무시·방치", "증가·확대", "변화·전환",
+  "상태·변화", "분리·제거", "구성·결합", "구성·결합", "움직임·동작", "위치·공간", "위치·공간", "시간·순서", "시간·순서", "양·크기",
+  "양·크기", "승인·협력", "거절·반대", "설득·영향", "도움·제공", "소유·획득", "존재·출현", "관리·운영", "모방·가짜", "사회생활·활동",
+  "원인·결과", "원인·결과", "정의·표시", "요청·신청", "추상·개념", "생활·사회", "정도·평가", "구별·비교", "특징·성질", "상태·성질 1",
+  "상태·성질 2", "기본 형용사 1", "기본 형용사 1", "기본 형용사 2", "기본 형용사 2", "기본 형용사 2", "기본 동사 1", "기본 동사 2", "기본 동사 3", "기본 동사 4",
+];
 const hide="this.style.visibility='hidden'";
 let W=[],vmap,RX,S,Z,cid,tok=0,ME,D;const track=()=>sb.from('progress').upsert({user_id:ME.id,day:S.d,pos:S.pos+1,updated_at:new Date().toISOString()}).then(()=>{});const A=new Audio();
 function say(u,done){const t=++tok;A.pause();let i=0;const nx=()=>{if(t!=tok)return;if(i>=u.length){done&&done();return}const x=u[i++];if(typeof x=='number'){setTimeout(nx,x);return}A.src=x;A.onended=nx;A.onerror=nx;A.play().catch(nx)};nx()}
@@ -133,9 +149,9 @@ const nextDay=n=>{for(let d=1;d<=n;d++)if(!DONE[d])return d;return 0};
 function home(){leaveLearn();const n=Math.ceil(W.length/20),nx=nextDay(n),dc=Object.keys(DONE).filter(k=>+k<=n).length;
 const cells=[...Array(n)].map((_,i)=>{const d=i+1,ws=dw(d),dn=DONE[d],o=OPEN==d;
 return`<section class="cell${dn?' dn':''}${d==nx?' nx':''}${o?' open':''}"><div class=ch><b>${d}강</b><span class=st>${dn?'✓'+(dn.best_score!=null?' '+dn.best_score+'/10':''):d==nx?'다음':''}</span><button class=go data-s=${d}>학습시작</button></div>
-<button class=sm data-x=${d}><span class=sw>${ws.slice(0,3).map(w=>w.word).join(' · ')}</span><i>${o?'▲':'⋯'}</i></button>${o?`<p class=hint>단어를 누르면 뜻이 보여요 · ▶를 누르면 그 단어부터 학습해요</p><div class=wl>${ws.map(w=>`<div class=wc><button class=wf data-f=${w.no}><span class=in><span class=fr>${esc(w.word)}</span><span class=bk><em>${esc(w.meaning)}</em></span></span></button><button class="wp b" data-p=${w.no} aria-label="여기서 학습 시작">▶</button></div>`).join('')}</div>`:''}</section>`}).join('');
+<div class=su>${SUB[d-1]||''}</div><button class=sm data-x=${d}><span class=sw>${ws.slice(0,3).map(w=>w.word).join(' · ')}</span><i>${o?'▲':'⋯'}</i></button>${o?`<p class=hint>단어를 누르면 뜻이 보여요 · ▶를 누르면 그 단어부터 학습해요</p><div class=wl>${ws.map(w=>`<div class=wc><button class=wf data-f=${w.no}><span class=in><span class=fr>${esc(w.word)}</span><span class=bk><em>${esc(w.meaning)}</em></span></span></button><button class="wp b" data-p=${w.no} aria-label="여기서 학습 시작">▶</button></div>`).join('')}</div>`:''}</section>`}).join('');
 go(`<div class=hm><header><h1>수능단어2000</h1><span>${ME.is_admin?'<button id=ab class=b2>관리자</button> ':''}<button id=lo class=b2>로그아웃</button></span></header>
-${nx?`<div class=nb><span>지금 할 차례</span><b>${nx}강</b><button class=b data-s=${nx}>학습시작</button><small><span class=pg><i style="width:${dc/n*100}%"></i></span>완료 ${dc} / ${n}강</small></div>`:`<div class=nb><b>모든 강 완료! 🎉</b><small><span class=pg><i style="width:100%"></i></span>완료 ${dc} / ${n}강</small></div>`}
+${nx?`<div class=nb><span>지금 할 차례</span><b>${nx}강</b><span class=nsu>${SUB[nx-1]||''}</span><button class=b data-s=${nx}>학습시작</button><small><span class=pg><i style="width:${dc/n*100}%"></i></span>완료 ${dc} / ${n}강</small></div>`:`<div class=nb><b>모든 강 완료! 🎉</b><small><span class=pg><i style="width:100%"></i></span>완료 ${dc} / ${n}강</small></div>`}
 <div class=gs><div class=gr>${cells}</div></div></div>`);
 $('#lo').onclick=async()=>{await sb.auth.signOut();login()};if(ME.is_admin)$('#ab').onclick=admin;
 $('.hm').onclick=e=>{const t=e.target.closest('button');if(!t)return;const q=t.dataset;
