@@ -170,7 +170,7 @@ function start(d,no){const list=dw(d);S={d,list,pos:Math.max(0,list.findIndex(w=
 function show(w){cid=w.no;track();
 go(`<div class=st><button id=hb class="hb b2">목록</button><div class=txt><div id=bw class=bw><div class=in id=bin><div class=fr>${w.word}</div><div class=bk id=bk>${esc(w.meaning)}</div></div></div><div id=df class=df><p>${red(w.definition,w)}</p><p>${red(w.example,w)}</p></div></div><div class=pic><img src="${img(w)}" onerror="${hide}"></div><button id=pv class="side b2"><span>‹</span>이전</button><button id=nx class="side b"><span>›</span>다음</button><div class=cnt>${S.pos+1} / ${S.list.length}</div></div>`);
 fit();
-const df=$('#df');df.classList.add('lock');say([aud(w,'word'),2000,aud(w,'defex')],()=>df.classList.remove('lock'));
+const df=$('#df');df.classList.add('lock');say([aud(w,'word'),1000,aud(w,'defex')],()=>df.classList.remove('lock'));
 let ko=false,tm=0;const bin=$('#bin');
 $('#bw').onclick=()=>{const busy=df.classList.contains('lock');clearTimeout(tm);ko=!ko;bin.classList.toggle('flip',ko);if(ko)tm=setTimeout(()=>{ko=false;bin.classList.remove('flip')},2000);if(!busy)say([aud(w,'word')])};
 df.onclick=e=>{const r=e.target.closest('.rw');if(r){df.classList.remove('lock');return pop(+r.dataset.n)}if(df.classList.contains('lock'))return;df.classList.add('lock');say([aud(w,'defex')],()=>df.classList.remove('lock'))};
